@@ -15,7 +15,7 @@
 
 /*
  * SampleDataT.java
- * Copyright (C) 2008-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2008-2026 University of Waikato, Hamilton, New Zealand
  *
  */
 
@@ -684,12 +684,12 @@ public abstract class SampleDataT
     tables = getTableName() + " AS sd "
       + "LEFT OUTER JOIN " + SpectrumF.getSingleton(getDatabaseConnection()).getTableName() + " AS sp "
       + "ON sp.sampleid = sd.id";
-    where  = "sd.name = '" + SampleData.INSERT_TIMESTAMP + "'"
+    where  = "sd.name = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP)
       + "and sampleid is null";
     if (!conditions.getStartDate().isInfinity())
-      where += " and sd.value >= '" + conditions.getStartDate().stringValue() + "'";
+      where += " and sd.value >= " + m_Queries.backquote(conditions.getStartDate().stringValue());
     if (!conditions.getEndDate().isInfinity())
-      where += " and sd.value <= '" + conditions.getEndDate().stringValue() + "'";
+      where += " and sd.value <= " + m_Queries.backquote(conditions.getEndDate().stringValue());
     if (conditions.getLatest())
       where += " ORDER BY sd.value DESC";
     else
