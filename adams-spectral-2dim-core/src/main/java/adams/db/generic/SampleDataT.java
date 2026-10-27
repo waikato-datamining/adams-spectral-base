@@ -122,7 +122,7 @@ public abstract class SampleDataT
 	tables     = getTableName() + " sd";
 
 	if (dtype != null)
-	  whereParts.add("sd.TYPE = " + SQLUtils.backquote(dtype.toString()));
+	  whereParts.add("sd.TYPE = " + m_Queries.backquote(dtype.toString()));
 
 	if (!whereParts.isEmpty())
 	  where = Utils.flatten(whereParts, " AND ");
@@ -154,7 +154,7 @@ public abstract class SampleDataT
   public boolean exists(String id) {
     if (isLoggingEnabled())
       getLogger().info(LoggingHelper.getMethodName() + ": id=" + id);
-    return isThere("ID = " + SQLUtils.backquote(id));
+    return isThere("ID = " + m_Queries.backquote(id));
   }
 
   /**
@@ -172,7 +172,7 @@ public abstract class SampleDataT
       rs = select(
 	"ID, NAME, TYPE, VALUE",
 	getTableName(),
-	"ID = " + SQLUtils.backquote(id));
+	"ID = " + m_Queries.backquote(id));
       while (rs.next()) {
 	String name = rs.getString("NAME");
 	String type = rs.getString("TYPE");
@@ -234,7 +234,7 @@ public abstract class SampleDataT
     boolean result = true;
     Set<String> names;
     try {
-      names = new HashSet<>(selectString(false, "NAME", getTableName(), "ID = " + SQLUtils.backquote(id)));
+      names = new HashSet<>(selectString(false, "NAME", getTableName(), "ID = " + m_Queries.backquote(id)));
     }
     catch (Exception e) {
       getLogger().log(Level.SEVERE, "Failed to query existing names for " + id, e);
@@ -550,7 +550,7 @@ public abstract class SampleDataT
 	for (i = 0; i < fields.length; i++) {
 	  if (!fields[i].getName().isEmpty()) {
 	    where.add("sd" + i + ".ID = sp.SAMPLEID");
-	    where.add("sd" + i + ".NAME = " + SQLUtils.backquote(fields[i].getName()));
+	    where.add("sd" + i + ".NAME = " + m_Queries.backquote(fields[i].getName()));
 	  }
 	}
       }
@@ -573,42 +573,42 @@ public abstract class SampleDataT
 
       if (!conditions.getStartDate().isInfinity()) {
 	where.add("sd_start" + ".ID = sp.SAMPLEID");
-	where.add("sd_start" + ".NAME = " + SQLUtils.backquote(SampleData.INSERT_TIMESTAMP));
-	where.add("sd_start" + ".VALUE >= " + SQLUtils.backquote(conditions.getStartDate().stringValue()));
+	where.add("sd_start" + ".NAME = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP));
+	where.add("sd_start" + ".VALUE >= " + m_Queries.backquote(conditions.getStartDate().stringValue()));
       }
 
       if (!conditions.getEndDate().isInfinity()) {
 	where.add("sd_end" + ".ID = sp.SAMPLEID");
-	where.add("sd_end" + ".NAME = " + SQLUtils.backquote(SampleData.INSERT_TIMESTAMP));
-	where.add("sd_end" + ".VALUE <= " + SQLUtils.backquote(conditions.getEndDate().stringValue()));
+	where.add("sd_end" + ".NAME = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP));
+	where.add("sd_end" + ".VALUE <= " + m_Queries.backquote(conditions.getEndDate().stringValue()));
       }
 
       if (hasInstrument) {
 	where.add("sd_instrument" + ".ID = sp.SAMPLEID");
-	where.add("sd_instrument" + ".NAME = " + SQLUtils.backquote(SampleData.INSTRUMENT));
+	where.add("sd_instrument" + ".NAME = " + m_Queries.backquote(SampleData.INSTRUMENT));
 	where.add(m_Queries.regexp("sd_instrument" + ".VALUE", conditions.getInstrument()));
       }
 
       if (conditions.getExcludeDummies() || conditions.getOnlyDummies()) {
 	where.add("sd_dummies.ID = sp.SAMPLEID");
-	where.add("sd_dummies.NAME = " + SQLUtils.backquote(SampleData.FIELD_DUMMYREPORT));
-	where.add("sd_dummies.VALUE = " + SQLUtils.backquote("" + conditions.getOnlyDummies()));
+	where.add("sd_dummies.NAME = " + m_Queries.backquote(SampleData.FIELD_DUMMYREPORT));
+	where.add("sd_dummies.VALUE = " + m_Queries.backquote("" + conditions.getOnlyDummies()));
       }
 
       if (required.length > 0) {
 	for (i = 0; i < required.length; i++) {
 	  if (!required[i].getName().isEmpty()) {
 	    where.add("sd_req" + i + ".ID = sp.SAMPLEID");
-	    where.add("sd_req" + i + ".NAME = " + SQLUtils.backquote(required[i].getName()));
+	    where.add("sd_req" + i + ".NAME = " + m_Queries.backquote(required[i].getName()));
 	  }
 	}
       }
 
       if (conditions.getSortOnInsertTimestamp()) {
 	where.add("sd.ID = " + "sp.SAMPLEID");
-	where.add("sd.NAME = " + SQLUtils.backquote(SampleData.INSERT_TIMESTAMP));
+	where.add("sd.NAME = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP));
 	where.add("sd_sort_by_date" + ".ID = sp.SAMPLEID");
-	where.add("sd_sort_by_date" + ".NAME = " + SQLUtils.backquote(SampleData.INSERT_TIMESTAMP));
+	where.add("sd_sort_by_date" + ".NAME = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP));
       }
 
       // generate SQL
@@ -729,7 +729,7 @@ public abstract class SampleDataT
 
     rs = null;
     try {
-      rs = selectDistinct("VALUE", "NAME = " + SQLUtils.backquote(SampleData.INSTRUMENT));
+      rs = selectDistinct("VALUE", "NAME = " + m_Queries.backquote(SampleData.INSTRUMENT));
       while (rs.next())
 	result.add(rs.getString(1));
     }

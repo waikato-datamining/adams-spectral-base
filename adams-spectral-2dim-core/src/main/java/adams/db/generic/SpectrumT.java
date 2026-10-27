@@ -149,7 +149,7 @@ public abstract class SpectrumT
   public boolean exists(String id, String format) {
     if (isLoggingEnabled())
       getLogger().info(LoggingHelper.getMethodName() + ": id=" + id + ", format=" + format);
-    return isThere("SAMPLEID = " + SQLUtils.backquote(id) + " AND FORMAT = " + SQLUtils.backquote(format));
+    return isThere("SAMPLEID = " + m_Queries.backquote(id) + " AND FORMAT = " + m_Queries.backquote(format));
   }
 
   /**
@@ -215,7 +215,7 @@ public abstract class SpectrumT
     result = null;
     rs     = null;
     try {
-      rs     = select("*", "SAMPLEID = " + SQLUtils.backquote(sample_id) + " AND FORMAT = " + SQLUtils.backquote(format));
+      rs     = select("*", "SAMPLEID = " + m_Queries.backquote(sample_id) + " AND FORMAT = " + m_Queries.backquote(format));
       result = SpectrumUtils.resultsetToSpectrum(rs, getSampleDataHandler());
     }
     catch (Exception e) {
@@ -247,7 +247,7 @@ public abstract class SpectrumT
 
     rs = null;
     try {
-      rs = select("AUTO_ID", "SAMPLEID = " + SQLUtils.backquote(sample_id) + " AND FORMAT = " + SQLUtils.backquote(format));
+      rs = select("AUTO_ID", "SAMPLEID = " + m_Queries.backquote(sample_id) + " AND FORMAT = " + m_Queries.backquote(format));
       if (rs.next())
         result = rs.getInt(1);
     }
@@ -409,15 +409,15 @@ public abstract class SpectrumT
     q.append("INSERT INTO ").append(getTableName()).append(" (SAMPLEID, SAMPLETYPE, FORMAT, POINTS) VALUES (");
 
     // sample ID
-    q.append(SQLUtils.backquote(sp.getID()));
+    q.append(m_Queries.backquote(sp.getID()));
 
     // sample type
     q.append(",");
-    q.append(SQLUtils.backquote(sp.getType()));
+    q.append(m_Queries.backquote(sp.getType()));
 
     // format
     q.append(",");
-    q.append(SQLUtils.backquote(sp.getFormat()));
+    q.append(m_Queries.backquote(sp.getFormat()));
 
     // spectrum points (if points table disabled)
     q.append(",");
@@ -763,7 +763,7 @@ public abstract class SpectrumT
 
     rs = null;
     try {
-      rs = select("AUTO_ID", "SAMPLEID = " + SQLUtils.backquote(sample_id) + " AND FORMAT = " + SQLUtils.backquote(format));
+      rs = select("AUTO_ID", "SAMPLEID = " + m_Queries.backquote(sample_id) + " AND FORMAT = " + m_Queries.backquote(format));
       if (rs.next()) {
 	return remove(rs.getInt(1), keepReport);
       }
@@ -908,7 +908,7 @@ public abstract class SpectrumT
 	for (i = 0; i < fields.length; i++) {
 	  if (!fields[i].getName().isEmpty()) {
 	    where.add("sd" + i + ".ID = sp.SAMPLEID");
-	    where.add("sd" + i + ".NAME = " + SQLUtils.backquote(fields[i].getName()));
+	    where.add("sd" + i + ".NAME = " + m_Queries.backquote(fields[i].getName()));
 	  }
 	}
       }
@@ -931,42 +931,42 @@ public abstract class SpectrumT
 
       if (!conditions.getStartDate().isInfinity()) {
 	where.add("sd_start" + ".ID = sp.SAMPLEID");
-	where.add("sd_start" + ".NAME = " + SQLUtils.backquote(SampleData.INSERT_TIMESTAMP));
-	where.add("sd_start" + ".VALUE >= " + SQLUtils.backquote(conditions.getStartDate().stringValue()));
+	where.add("sd_start" + ".NAME = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP));
+	where.add("sd_start" + ".VALUE >= " + m_Queries.backquote(conditions.getStartDate().stringValue()));
       }
 
       if (!conditions.getEndDate().isInfinity()) {
 	where.add("sd_end" + ".ID = sp.SAMPLEID");
-	where.add("sd_end" + ".NAME = " + SQLUtils.backquote(SampleData.INSERT_TIMESTAMP));
-	where.add("sd_end" + ".VALUE <= " + SQLUtils.backquote(conditions.getEndDate().stringValue()));
+	where.add("sd_end" + ".NAME = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP));
+	where.add("sd_end" + ".VALUE <= " + m_Queries.backquote(conditions.getEndDate().stringValue()));
       }
 
       if (hasInstrument) {
 	where.add("sd_instrument" + ".ID = sp.SAMPLEID");
-	where.add("sd_instrument" + ".NAME = " + SQLUtils.backquote(SampleData.INSTRUMENT));
+	where.add("sd_instrument" + ".NAME = " + m_Queries.backquote(SampleData.INSTRUMENT));
 	where.add(m_Queries.regexp("sd_instrument" + ".VALUE", conditions.getInstrument()));
       }
 
       if (conditions.getExcludeDummies() || conditions.getOnlyDummies()) {
 	where.add("sd_dummies.ID = sp.SAMPLEID");
-	where.add("sd_dummies.NAME = " + SQLUtils.backquote(SampleData.FIELD_DUMMYREPORT));
-	where.add("sd_dummies.VALUE = " + SQLUtils.backquote("" + conditions.getOnlyDummies()));
+	where.add("sd_dummies.NAME = " + m_Queries.backquote(SampleData.FIELD_DUMMYREPORT));
+	where.add("sd_dummies.VALUE = " + m_Queries.backquote("" + conditions.getOnlyDummies()));
       }
 
       if (required.length > 0) {
 	for (i = 0; i < required.length; i++) {
 	  if (!required[i].getName().isEmpty()) {
 	    where.add("sd_req" + i + ".ID = sp.SAMPLEID");
-	    where.add("sd_req" + i + ".NAME = " + SQLUtils.backquote(required[i].getName()));
+	    where.add("sd_req" + i + ".NAME = " + m_Queries.backquote(required[i].getName()));
 	  }
 	}
       }
 
       if (conditions.getSortOnInsertTimestamp()) {
 	where.add("sd.ID = " + "sp.SAMPLEID");
-	where.add("sd.NAME = " + SQLUtils.backquote(SampleData.INSERT_TIMESTAMP));
+	where.add("sd.NAME = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP));
 	where.add("sd_sort_by_date" + ".ID = sp.SAMPLEID");
-	where.add("sd_sort_by_date" + ".NAME = " + SQLUtils.backquote(SampleData.INSERT_TIMESTAMP));
+	where.add("sd_sort_by_date" + ".NAME = " + m_Queries.backquote(SampleData.INSERT_TIMESTAMP));
       }
 
       // generate SQL
