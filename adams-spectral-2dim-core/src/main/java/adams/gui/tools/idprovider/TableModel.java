@@ -15,7 +15,7 @@
 
 /*
  * TableModel.java
- * Copyright (C) 2019 University of Waikato, Hamilton, NZ
+ * Copyright (C) 2019-2026 University of Waikato, Hamilton, NZ
  */
 
 package adams.gui.tools.idprovider;
@@ -38,6 +38,12 @@ public class TableModel
   /** for serialization. */
   private static final long serialVersionUID = 2776199413402687115L;
 
+  /** whether to append the format. */
+  protected boolean m_AppendFormat;
+
+  /** the separator to use when appending the format. */
+  protected String m_FormatSeparator;
+
   /**
    * default constructor.
    *
@@ -55,6 +61,45 @@ public class TableModel
    */
   public TableModel(SelectSpectrumPanel.TableModel model, String checkColumnHeader) {
     super(model, checkColumnHeader);
+
+    m_AppendFormat    = false;
+    m_FormatSeparator = "|";
+  }
+
+  /**
+   * Sets whether to append the format.
+   *
+   * @param value	true if to append
+   */
+  public void setAppendFormat(boolean value) {
+    m_AppendFormat = value;
+  }
+
+  /**
+   * Returns whether to append the format.
+   *
+   * @return		true if to append
+   */
+  public boolean getAppendFormat() {
+    return m_AppendFormat;
+  }
+
+  /**
+   * Sets the separator to use when appending the format.
+   *
+   * @param value	the separator
+   */
+  public void setFormatSeparator(String value) {
+    m_FormatSeparator = value;
+  }
+
+  /**
+   * Returns the separator in use when appending the format.
+   *
+   * @return		the separator
+   */
+  public String getFormatSeparator() {
+    return m_FormatSeparator;
   }
 
   /**
@@ -63,28 +108,46 @@ public class TableModel
    * @return		the selected items
    */
   public String[] getSelectedSampleIDs() {
-    List<String> result;
-    int		i;
+    List<String> 	result;
+    int			i;
+    String		id;
 
     result = new ArrayList<>();
 
     for (i = 0; i < getRowCount(); i++) {
-      if (getCheckedAt(i))
-	result.add("" + getModel().getValueAt(i, 1));
+      if (getCheckedAt(i)) {
+	id = "" + getModel().getValueAt(i, 1);
+	if (m_AppendFormat)
+	  id += m_FormatSeparator + getModel().getValueAt(i, 2);
+	result.add(id);
+      }
     }
 
-    return result.toArray(new String[result.size()]);
+    return result.toArray(new String[0]);
   }
 
   /**
    * Returns the sample ID at the specified location.
    *
-   * @param row	the (actual, not visible) position of the spectrum
+   * @param row		the (actual, not visible) position of the spectrum
    * @return		the sample ID, null if failed to retrieve
    */
   public String getSampleIdAt(int row) {
     if ((row >= 0) && (row < getRowCount()))
       return "" + getModel().getValueAt(row, 1);
+    else
+      return null;
+  }
+
+  /**
+   * Returns the format at the specified location.
+   *
+   * @param row		the (actual, not visible) position of the spectrum
+   * @return		the format, null if failed to retrieve
+   */
+  public String getFormatAt(int row) {
+    if ((row >= 0) && (row < getRowCount()))
+      return "" + getModel().getValueAt(row, 2);
     else
       return null;
   }
