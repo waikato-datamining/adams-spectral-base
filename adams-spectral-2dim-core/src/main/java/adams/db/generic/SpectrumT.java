@@ -743,7 +743,7 @@ public abstract class SpectrumT
   public boolean remove(String sample_id, boolean keepReport) {
     if (isLoggingEnabled())
       getLogger().info(LoggingHelper.getMethodName() + ": sample_id=" + sample_id + ", keepReport=" + keepReport);
-    return remove(sample_id, SampleData.FORMAT, keepReport);
+    return remove(sample_id, SampleData.DEFAULT_FORMAT, keepReport);
   }
 
   /**
