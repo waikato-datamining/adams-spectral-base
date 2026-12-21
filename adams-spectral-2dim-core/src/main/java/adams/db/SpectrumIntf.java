@@ -15,7 +15,7 @@
 
 /*
  * SpectrumIntf.java
- * Copyright (C) 2019-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2019-2026 University of Waikato, Hamilton, New Zealand
  *
  */
 
@@ -33,7 +33,7 @@ import java.util.List;
  * @author FracPete (fracpete at waikato dot ac dot nz)
  */
 public interface SpectrumIntf
-  extends TableInterface, DataProvider<Spectrum> {
+  extends TableInterface, DataProviderWithFormat<Spectrum> {
 
   /** the table names. */
   public final static String TABLE_NAME = "spectrum";
