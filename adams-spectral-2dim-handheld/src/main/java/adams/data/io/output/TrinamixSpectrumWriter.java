@@ -15,7 +15,7 @@
 
 /*
  * TrinamixSpectrumWriter.java
- * Copyright (C) 2024 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2024-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.data.io.output;
@@ -173,6 +173,11 @@ public class TrinamixSpectrumWriter
     lines.add("");
 
     for (Spectrum sp: data) {
+      if (m_Stopped) {
+	getLogger().warning("Stop requested");
+	return false;
+      }
+
       // ensure that sample ID is the same
       if (!sp.getID().equals(sampleID)) {
 	getLogger().warning("Skipping "  + sp.getID() + " as the sample ID differs from first one: " + sampleID);

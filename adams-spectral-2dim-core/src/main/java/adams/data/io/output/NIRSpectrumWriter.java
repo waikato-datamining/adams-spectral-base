@@ -15,11 +15,12 @@
 
 /*
  * NIRSpectrumWriter.java
- * Copyright (C) 2010-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2010-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.data.io.output;
 
+import adams.core.StoppedException;
 import adams.core.base.BaseDateTime;
 import adams.core.base.BaseFloat;
 import adams.core.base.BaseInteger;
@@ -957,6 +958,8 @@ public class NIRSpectrumWriter
     InstrumentHeader ih=getInstrumentHeader();
     outStream.write(ih.getBytes());
     for (int i=0;i<datalist.size();i++){
+      if (m_Stopped)
+	throw new StoppedException("Stop requested");
       Spectrum sp=datalist.get(i);
       SampleHeader sh=getSampleHeader( sp, i);
       outStream.write(sh.getBytes());
@@ -967,6 +970,8 @@ public class NIRSpectrumWriter
     }
 
     for (int i=0;i<datalist.size();i++){
+      if (m_Stopped)
+	throw new StoppedException("Stop requested");
       Spectrum sp=datalist.get(i);
       SampleInfo si=getSampleInfo( sp, i);
       outStream.write(si.getBytes());

@@ -15,12 +15,13 @@
 
 /*
  * AbstractSpectrumWriter.java
- * Copyright (C) 2011-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2011-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.data.io.output;
 
 import adams.core.ClassLister;
+import adams.core.Stoppable;
 import adams.data.spectrum.Spectrum;
 
 /**
@@ -30,11 +31,15 @@ import adams.data.spectrum.Spectrum;
  * @author  fracpete (fracpete at waikato dot ac dot nz)
  */
 public abstract class AbstractSpectrumWriter
-  extends AbstractDataContainerWriter<Spectrum> {
+  extends AbstractDataContainerWriter<Spectrum>
+  implements Stoppable {
 
   /** for serialization. */
   private static final long serialVersionUID = 7316606397547533438L;
-  
+
+  /** whether reading was stopped. */
+  protected boolean m_Stopped;
+
   /**
    * Returns whether writing of multiple containers is supported.
    * 
@@ -64,6 +69,14 @@ public abstract class AbstractSpectrumWriter
       return "The file to write the " + s + " to.";
     else
       return "The directory to write the " + s + " to.";
+  }
+
+  /**
+   * Stops the execution.
+   */
+  @Override
+  public void stopExecution() {
+    m_Stopped = true;
   }
 
   /**

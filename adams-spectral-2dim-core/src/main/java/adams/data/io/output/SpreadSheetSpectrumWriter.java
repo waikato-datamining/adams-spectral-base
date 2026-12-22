@@ -15,7 +15,7 @@
 
 /*
  * SpreadSheetSpectrumWriter.java
- * Copyright (C) 2017-2025 University of Waikato, Hamilton, NZ
+ * Copyright (C) 2017-2026 University of Waikato, Hamilton, NZ
  */
 
 package adams.data.io.output;
@@ -165,8 +165,13 @@ public class SpreadSheetSpectrumWriter
     result = false;
 
     sheets = new ArrayList<>();
-    for (Spectrum sp: data)
+    for (Spectrum sp: data) {
+      if (m_Stopped) {
+	getLogger().warning("Stop requested");
+	return false;
+      }
       sheets.add(sp.toSpreadSheet());
+    }
 
     if (!sheets.isEmpty()) {
       if (canWriteMultiple())

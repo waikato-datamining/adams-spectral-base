@@ -15,7 +15,7 @@
 
 /*
  * ZippedSpectrumWriter.java
- * Copyright (C) 2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2025-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.data.io.output;
@@ -209,6 +209,10 @@ public class ZippedSpectrumWriter
       out   = new ZipArchiveOutputStream(new BufferedOutputStream(fos));
       names = new HashSet<>();
       for (i = 0; i < data.size(); i++) {
+	if (m_Stopped) {
+	  getLogger().warning("Stop requested");
+	  return false;
+	}
 	// generate byte array from spectrum
 	writer = ObjectCopyHelper.copyObject(m_Writer);
 	bos = new ByteArrayOutputStream();

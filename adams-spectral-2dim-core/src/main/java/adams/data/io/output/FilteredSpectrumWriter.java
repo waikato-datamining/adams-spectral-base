@@ -15,7 +15,7 @@
 
 /*
  * FilteredSpectrumWriter.java
- * Copyright (C) 2023 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2023-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.data.io.output;
@@ -227,6 +227,10 @@ public class FilteredSpectrumWriter
     else {
       try {
 	for (Spectrum sp : data) {
+	  if (m_Stopped) {
+	    getLogger().warning("Stop requested");
+	    return false;
+	  }
 	  filtered = (Spectrum) m_Filter.filter(sp);
 	  dataFiltered.add(filtered);
 	}
@@ -237,11 +241,26 @@ public class FilteredSpectrumWriter
       }
     }
 
+    if (m_Stopped) {
+      getLogger().warning("Stop requested");
+      return false;
+    }
+
     if (result) {
       m_Writer.setOutput(m_Output);
       result = m_Writer.write(dataFiltered);
     }
 
     return result;
+  }
+
+  /**
+   * Stops the execution.
+   */
+  @Override
+  public void stopExecution() {
+    if (m_Writer != null)
+      m_Writer.stopExecution();
+    super.stopExecution();
   }
 }

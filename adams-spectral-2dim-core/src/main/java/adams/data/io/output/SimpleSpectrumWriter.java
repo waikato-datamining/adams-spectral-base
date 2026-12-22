@@ -15,7 +15,7 @@
 
 /*
  * SimpleSpectrumWriter.java
- * Copyright (C) 2009-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2009-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.data.io.output;
@@ -210,7 +210,12 @@ public class SimpleSpectrumWriter
     
     try {
       for (i = 0; i < data.size(); i++) {
-	// multiple 
+	if (m_Stopped) {
+	  getLogger().warning("Stop requested");
+	  return false;
+	}
+
+	// multiple
 	if (i > 0) {
 	  writer.write(Spectrum.SEPARATOR);
 	  writer.write("\n");
