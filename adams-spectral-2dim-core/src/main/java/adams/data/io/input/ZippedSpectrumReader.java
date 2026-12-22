@@ -15,7 +15,7 @@
 
 /*
  * ZippedSpectrumReader.java
- * Copyright (C) 2018-2024 University of Waikato, Hamilton, NZ
+ * Copyright (C) 2018-2026 University of Waikato, Hamilton, NZ
  */
 
 package adams.data.io.input;
@@ -441,7 +441,7 @@ public class ZippedSpectrumReader
     try {
       archive = ZipFile.builder().setFile(m_Input.getAbsoluteFile()).get();
       enm     = archive.getEntries();
-      while (enm.hasMoreElements()) {
+      while (enm.hasMoreElements() && !m_Stopped) {
 	entry = enm.nextElement();
 
 	if (entry.isDirectory())
