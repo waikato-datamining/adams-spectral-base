@@ -15,11 +15,12 @@
 
 /*
  * SpectrumFileWriter.java
- * Copyright (C) 2009-2025 University of Waikato, Hamilton, New Zealand
+ * Copyright (C) 2009-2026 University of Waikato, Hamilton, New Zealand
  */
 
 package adams.flow.transformer;
 
+import adams.core.StoppableUtils;
 import adams.data.conversion.MultiSpectrumToSpectra;
 import adams.data.io.output.DataContainerWriter;
 import adams.data.io.output.SimpleSpectrumWriter;
@@ -222,5 +223,14 @@ public class SpectrumFileWriter
     }
     
     return result;
+  }
+
+  /**
+   * Stops the execution. No message set.
+   */
+  @Override
+  public void stopExecution() {
+    super.stopExecution();
+    StoppableUtils.stopExecution(m_Writer);
   }
 }
